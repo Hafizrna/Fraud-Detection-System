@@ -1,0 +1,10 @@
+open the FRAUD_DETECTION_API folder and open Git bash terminal 
+
+run this command: source .venv/Scripts/activate 
+and then run this: uvicorn main:app --reload
+
+
+then open the FRONTEND folder and open Git bash terminal 
+
+run this command: python -m http.server 5500
+open this url: http://127.0.0.1:800

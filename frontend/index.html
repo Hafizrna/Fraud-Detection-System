@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FraudGuard AI — AI-powered transaction fraud detection and risk analysis dashboard."
+    />
+    <title>FraudGuard AI | Transaction Risk Analysis</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="page-bg" aria-hidden="true"></div>
+
+    <main class="layout">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Financial Security Operations</p>
+          <h1 id="hero-title">Fraud Detection &amp; Risk Analysis</h1>
+          <p class="hero-subtitle">
+            Analyze financial transactions using machine learning and receive an
+            instant fraud prediction and risk assessment.
+          </p>
+        </div>
+        <div class="hero-aside">
+          <div
+            id="apiStatus"
+            class="api-status"
+            role="status"
+            aria-live="polite"
+          >
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="apiStatusText">Checking API...</span>
+          </div>
+          <div class="security-badge" aria-label="Secure AI Analysis">
+            <span class="badge-lock" aria-hidden="true"></span>
+            Secure AI Analysis
+          </div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="panel-header">
+            <h2 id="form-title">Transaction Details</h2>
+            <p>Enter the transaction features used by the trained model.</p>
+          </div>
+
+          <form id="transactionForm" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="type">Transaction Type</label>
+                <select id="type" name="type" required>
+                  <option value="" disabled selected>Select a transaction type</option>
+                  <option value="PAYMENT">PAYMENT — Pay for something</option>
+                  <option value="TRANSFER">TRANSFER — Send money to another account</option>
+                  <option value="CASH_OUT">CASH_OUT — Withdraw cash from your account</option>
+                  <option value="DEBIT">DEBIT — Money deducted from your account</option>
+                  <option value="CASH_IN">CASH_IN — Add money to your account</option>
+                </select>
+                <p class="field-error" id="error-type" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="amount">Amount</label>
+                <input
+                  id="amount"
+                  name="amount"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Enter transaction amount"
+                  required
+                />
+                <p class="field-error" id="error-amount" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="oldbalanceOrg">Sender Balance Before</label>
+                <input
+                  id="oldbalanceOrg"
+                  name="oldbalanceOrg"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Origin balance before transfer"
+                  required
+                />
+                <p class="field-error" id="error-oldbalanceOrg" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="newbalanceOrig">Sender Balance After</label>
+                <input
+                  id="newbalanceOrig"
+                  name="newbalanceOrig"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Origin balance after transfer"
+                  required
+                />
+                <p class="field-error" id="error-newbalanceOrig" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="oldbalanceDest">Receiver Balance Before</label>
+                <input
+                  id="oldbalanceDest"
+                  name="oldbalanceDest"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Destination balance before transfer"
+                  required
+                />
+                <p class="field-error" id="error-oldbalanceDest" role="alert"></p>
+              </div>
+
+              <div class="field">
+                <label for="newbalanceDest">Receiver Balance After</label>
+                <input
+                  id="newbalanceDest"
+                  name="newbalanceDest"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Destination balance after transfer"
+                  required
+                />
+                <p class="field-error" id="error-newbalanceDest" role="alert"></p>
+              </div>
+            </div>
+
+            <div
+              id="errorBanner"
+              class="error-banner"
+              hidden
+              role="alert"
+              aria-live="assertive"
+            ></div>
+
+            <button id="analyzeBtn" class="analyze-btn" type="submit">
+              <span class="btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                  <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M16 16l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </span>
+              <span id="btnText">Analyze Transaction</span>
+              <span id="btnSpinner" class="spinner" hidden></span>
+            </button>
+          </form>
+
+          <article class="summary-card">
+            <h3>Transaction Summary</h3>
+            <dl id="transactionSummary" class="summary-grid">
+              <div>
+                <dt>Transaction Type</dt>
+                <dd id="summaryType">—</dd>
+              </div>
+              <div>
+                <dt>Amount</dt>
+                <dd id="summaryAmount">—</dd>
+              </div>
+              <div>
+                <dt>Sender Balance Before</dt>
+                <dd id="summaryOldOrg">—</dd>
+              </div>
+              <div>
+                <dt>Sender Balance After</dt>
+                <dd id="summaryNewOrig">—</dd>
+              </div>
+              <div>
+                <dt>Receiver Balance Before</dt>
+                <dd id="summaryOldDest">—</dd>
+              </div>
+              <div>
+                <dt>Receiver Balance After</dt>
+                <dd id="summaryNewDest">—</dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+
+        <section id="resultsPanel" class="panel results-panel" aria-labelledby="results-title">
+          <div class="panel-header">
+            <h2 id="results-title">Risk Assessment</h2>
+            <p>Model prediction, probability, and risk level.</p>
+          </div>
+
+          <div id="resultsContent" class="results-content">
+            <article id="predictionCard" class="prediction-card" aria-live="polite">
+              <p id="predictionKicker" class="prediction-kicker">Model risk assessment</p>
+              <h3 id="predictionTitle" class="prediction-title">Waiting for analysis</h3>
+              <p id="predictionMessage" class="prediction-message">
+                Fill in the transaction form and click Analyze Transaction to see the model risk score.
+                The score is a probability from the trained model, not confirmed fraud.
+              </p>
+            </article>
+
+            <article class="score-card" id="riskScoreCard" data-level="">
+              <div class="score-card-header">
+                <h3>Risk score</h3>
+                <span id="riskBadge" class="risk-badge">
+                  <span class="risk-badge-dot" aria-hidden="true"></span>
+                  <span id="riskBadgeText">Awaiting analysis</span>
+                </span>
+              </div>
+
+              <div class="score-main">
+                <div class="score-ring-wrap">
+                  <svg class="score-ring" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="score-track" cx="60" cy="60" r="48" fill="none"></circle>
+                    <circle
+                      id="scoreArc"
+                      class="score-arc"
+                      cx="60"
+                      cy="60"
+                      r="48"
+                      fill="none"
+                      stroke-dasharray="301.6"
+                      stroke-dashoffset="301.6"
+                    ></circle>
+                  </svg>
+                  <div class="score-center">
+                    <p id="scoreValue" class="score-value">0</p>
+                    <p class="score-out">out of 100</p>
+                  </div>
+                </div>
+
+                <ul class="score-legend" aria-label="Risk level legend">
+                  <li data-legend="LOW">
+                    <span class="legend-dot low"></span>
+                    <span>
+                      <strong>Low</strong>
+                      <small>0–29</small>
+                    </span>
+                  </li>
+                  <li data-legend="MEDIUM">
+                    <span class="legend-dot medium"></span>
+                    <span>
+                      <strong>Medium</strong>
+                      <small>30–69</small>
+                    </span>
+                  </li>
+                  <li data-legend="HIGH">
+                    <span class="legend-dot high"></span>
+                    <span>
+                      <strong>High</strong>
+                      <small>70–100</small>
+                    </span>
+                  </li>
+                </ul>
+              </div>
+
+              <div
+                class="score-bar-track"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+                id="probabilityTrack"
+              >
+                <div id="probabilityBar" class="score-bar-fill"></div>
+              </div>
+              <p id="probabilityHint" class="score-caption">
+                Probability will appear here after analysis.
+              </p>
+            </article>
+
+            <article class="assessment-card">
+              <h3>AI Assessment</h3>
+              <p id="assessmentText">
+                The model explanation will appear here after you analyze a transaction.
+              </p>
+              <ul id="riskFactorList" class="factor-list"></ul>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <p>FraudGuard AI · Machine learning transaction screening for demonstration use.</p>
+      <p>Predictions are model outputs and should be reviewed by a human analyst.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
